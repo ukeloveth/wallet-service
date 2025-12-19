@@ -343,7 +343,6 @@ curl -X 'POST' \
 
 ### Test Scenario 1: Insufficient Balance
 ```bash
-# Create wallet with ₦10
 curl -X POST http://localhost:8080/wallets \
   -H "Content-Type: application/json" \
   -d '{"initialBalance": 3000}'
@@ -488,14 +487,40 @@ server:
 ---
 
 ### Docker (Optional)
-```dockerfile
-FROM eclipse-temurin:17-jdk-alpine
-WORKDIR /app
-COPY target/*.jar app.jar
-EXPOSE 8080
-ENTRYPOINT ["java","-jar","app.jar"]
-```
+### Prerequisites
 
+1. Docker and Docker Compose installed
+2. .env file configured
+3. Dockerfile present
+
+### Step-by-step build and run
+
+Step 1: Create/verify .env file
+Create a .env file in the project root:
+
+Step 2: 
+Build images and start containers
+docker compose up -d --build
+
+### View all logs
+docker compose logs -f
+
+### View only server logs
+docker compose logs -f server
+
+### View only database logs
+docker compose logs -f postgres
+
+Troubleshooting
+
+##If containers don't start:
+
+### Check logs for errors
+docker compose logs
+
+### Rebuild from scratch
+docker compose down -v
+docker compose up -d --build
 ---
 
 
