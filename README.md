@@ -210,10 +210,10 @@ curl -X POST http://localhost:8080/wallets \
 **Response:**
 ```json
 {
-  "walletId": "a4b43dff-1fb9-4f80-ab79-e53b8b9244ae",
+  "walletId": "7bdea023-8eb2-4fb6-bd1e-9892804963d3",
   "balance": 0,
-  "createdAt": "2025-12-19T10:48:37.056569Z",
-  "updatedAt": "2025-12-19T10:48:37.056569Z"
+  "createdAt": "2025-12-19T16:45:46.464572Z",
+  "updatedAt": "2025-12-19T16:45:46.464575Z"
 }
 ```
 
@@ -223,16 +223,16 @@ curl -X POST http://localhost:8080/wallets \
 **GET** `/wallets/{id}`
 
 ```bash
-curl http://localhost:8080/wallets/a4b43dff-1fb9-4f80-ab79-e53b8b9244ae
+curl http://localhost:8080/wallets/7bdea023-8eb2-4fb6-bd1e-9892804963d3
 ```
 
 **Response:**
 ```json
 {
-  "walletId": "a4b43dff-1fb9-4f80-ab79-e53b8b9244ae",
-  "balance": 5000,
-  "createdAt": "2025-12-19T10:30:00Z",
-  "updatedAt": "2025-12-19T10:35:00Z"
+  "walletId": "7bdea023-8eb2-4fb6-bd1e-9892804963d3",
+  "balance": 0,
+  "createdAt": "2025-12-19T16:45:46.464572Z",
+  "updatedAt": "2025-12-19T16:45:46.464575Z"
 }
 ```
 
@@ -243,37 +243,54 @@ curl http://localhost:8080/wallets/a4b43dff-1fb9-4f80-ab79-e53b8b9244ae
 
 ```bash
 # Credit example (add money)
-curl -X POST http://localhost:8080/transactions \
-  -H "Content-Type: application/json" \
+curl -X 'POST' \
+  'http://localhost:8080/transactions' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
   -d '{
-    "walletId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "amount": 5000,
-    "type": "CREDIT",
-    "idempotencyKey": "txn-20251219-001",
-    "description": "Initial deposit"
-  }'
-
-# Debit example (remove money)
-curl -X POST http://localhost:8080/transactions \
-  -H "Content-Type: application/json" \
-  -d '{
-    "walletId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    "amount": 2000,
-    "type": "DEBIT",
-    "idempotencyKey": "txn-20251219-002",
-    "description": "ATM withdrawal"
-  }'
-```
+  "walletId": "7bdea023-8eb2-4fb6-bd1e-9892804963d3",
+  "amount": 5000,
+  "type": "CREDIT",
+  "idempotencyKey": "e9dfb67f-241d-4f02-8b0b-945bbf4adfa1",
+  "description": "Initial deposit"
+}
 
 **Response:**
 ```json
 {
   "transactionId": "f1e2d3c4-b5a6-7890-cdef-123456789abc",
-  "walletId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "walletId": "7bdea023-8eb2-4fb6-bd1e-9892804963d3",
   "amount": 5000,
   "type": "CREDIT",
-  "idempotencyKey": "txn-20251219-001",
+  "idempotencyKey": "e9dfb67f-241d-4f02-8b0b-945bbf4adfa1",
   "createdAt": "2025-12-19T10:35:00Z",
+  "message": "Transaction processed successfully"
+}
+```
+
+# Debit example (remove money)
+curl -X 'POST' \
+  'http://localhost:8080/transactions' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "walletId": "7bdea023-8eb2-4fb6-bd1e-9892804963d3",
+  "amount": 2000,
+  "type": "DEBIT",
+  "idempotencyKey": "8e34898b-3684-4d5c-9255-45814017b5db",
+  "description": "ATM withdrawal"
+}'
+```
+
+**Response:**
+```json
+{
+  "transactionId": "d5ad9105-e7e8-4b72-957e-7659ef7d1ab1",
+  "walletId": "7bdea023-8eb2-4fb6-bd1e-9892804963d3",
+  "amount": 2000,
+  "type": "DEBIT",
+  "idempotencyKey": "8e34898b-3684-4d5c-9255-45814017b5db",
+  "createdAt": "2025-12-19T16:54:26.924486Z",
   "message": "Transaction processed successfully"
 }
 ```
@@ -329,55 +346,89 @@ curl -X 'POST' \
 # Create wallet with ₦10
 curl -X POST http://localhost:8080/wallets \
   -H "Content-Type: application/json" \
-  -d '{"initialBalance": 1000}'
+  -d '{"initialBalance": 3000}'
 
 # Try to debit ₦50 (should fail)
-curl -X POST http://localhost:8080/transactions \
-  -H "Content-Type: application/json" \
+curl -X 'POST' \
+  'http://localhost:8080/transactions' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
   -d '{
-    "walletId": "<WALLET_ID>",
-    "amount": 5000,
-    "type": "DEBIT",
-    "idempotencyKey": "test-insufficient-001"
-  }'
+  "walletId": "7bdea023-8eb2-4fb6-bd1e-9892804963d3",
+  "amount": 5000,
+  "type": "DEBIT",
+  "idempotencyKey": "8013a55d-eb28-4a24-bdda-b7c60813c10c",
+  "description": "test-insufficient-001"
+}'
 ```
 
 **Expected:** `400 Bad Request` with message about insufficient balance
 
 ---
 
+**Response:**
+```json
+{
+  "status": 400,
+  "message": "Insufficient balance in wallet 7bdea023-8eb2-4fb6-bd1e-9892804963d3. Required: 5000, Available: 3000",
+  "timestamp": "2025-12-19T17:01:41.670710Z"
+}
+```
+
 ### Test Scenario 2: Idempotency
 ```bash
 # Send same transaction twice
-curl -X POST http://localhost:8080/transactions \
-  -H "Content-Type: application/json" \
+curl -X 'POST' \
+  'http://localhost:8080/transactions' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
   -d '{
-    "walletId": "<WALLET_ID>",
-    "amount": 1000,
-    "type": "CREDIT",
-    "idempotencyKey": "duplicate-test-001"
-  }'
+  "walletId": "7bdea023-8eb2-4fb6-bd1e-9892804963d3",
+  "amount": 5000,
+  "type": "CREDIT",
+  "idempotencyKey": "4e79f5f5-e6bd-45e3-8a80-b5663a8436f6",
+  "description": "duplicate-test-001"
+}'
 
-# Send again with same key
-curl -X POST http://localhost:8080/transactions \
-  -H "Content-Type: application/json" \
-  -d '{
-    "walletId": "<WALLET_ID>",
-    "amount": 1000,
-    "type": "CREDIT",
-    "idempotencyKey": "duplicate-test-001"
-  }'
-```
 
 **Expected:** Second request returns existing transaction, balance only increases once
+
+**Response:**
+```json
+{
+  "transactionId": "a72e2d85-0e27-44ad-8766-97d4eec0582d",
+  "walletId": "7bdea023-8eb2-4fb6-bd1e-9892804963d3",
+  "amount": 5000,
+  "type": "CREDIT",
+  "idempotencyKey": "4e79f5f5-e6bd-45e3-8a80-b5663a8436f6",
+  "createdAt": "2025-12-19T17:06:32.992786Z",
+  "message": "Transaction already processed (idempotent)"
+}
+```
 
 ---
 
 ### Test Scenario 3: Atomic Transfer
 ```bash
 # Create two wallets
-WALLET_A=$(curl -s -X POST http://localhost:8080/wallets -H "Content-Type: application/json" -d '{"initialBalance": 10000}' | jq -r '.walletId')
-WALLET_B=$(curl -s -X POST http://localhost:8080/wallets -H "Content-Type: application/json" -d '{"initialBalance": 0}' | jq -r '.walletId')
+WALLET_A:
+curl -X 'POST' \
+  'http://localhost:8080/wallets' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "initialBalance":10000
+}'
+
+WALLET_B:
+
+curl -X 'POST' \
+  'http://localhost:8080/wallets' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "initialBalance":0
+}'
 
 # Transfer ₦50 from A to B
 curl -X POST http://localhost:8080/transfers \
